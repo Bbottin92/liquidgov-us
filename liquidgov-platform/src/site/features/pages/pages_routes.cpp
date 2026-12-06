@@ -6,6 +6,7 @@
 #include "site/features/pages/home.hpp"
 #include "site/features/pages/laws.hpp"
 #include "site/features/pages/disclosure_pages.hpp"
+#include "site/features/pages/download_page.hpp"
 #include "site/ui/wrap.hpp"
 
 namespace liquidgov::site {
@@ -86,6 +87,15 @@ std::optional<std::string> pages_routes(Route& r) {
     if(method=="GET"&&path=="/privacy") return pg("Privacy", privacy_body());
     if(method=="GET"&&path=="/terms") return pg("How this association works", terms_body());
     if(method=="GET"&&path=="/about") return http_redir("/control");
+    // remEMBERer: the page, and the one installer file it offers (the name is built from the version, so no other path is ever read)
+    if(method=="GET"&&path=="/remember") return pg("remEMBERer", download_body());
+    if(method=="GET"&&path=="/download/"+download_file_name()) {
+        std::ifstream in(download_file_path(), std::ios::binary);
+        if (!in) return http_code("404 Not Found", pg("Not found", "<div class=\"card\"><p>That download is not available here yet.</p></div>"));
+        std::ostringstream ss; ss << in.rdbuf();
+        return http_raw("200 OK", "application/octet-stream", ss.str(),
+            "Content-Disposition: attachment; filename=\"" + download_file_name() + "\"\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-cache\r\n");
+    }
     if(method=="GET"&&path=="/profile") return http_redir(user.empty() ? login_url("/me") : "/me");
     return std::nullopt;
 }

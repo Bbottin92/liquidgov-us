@@ -238,6 +238,7 @@ std::string page_wrap(const std::string& title, const std::string& navhtml, cons
            // closed by default, one click to reveal, not a routine nav item.
            "<footer class=\"site\"><a href=\"/\">Genesis</a> · <a href=\"/laws\">Laws</a> · "
            "<a href=\"/install\">Install this as an app</a> · "
+           "<a href=\"/remember\">remEMBERer</a> · "
            "<a href=\"/privacy\">Privacy</a> · "
            // /terms had no link anywhere (site inventory 2026-11-17, q104): it sits beside Privacy, its sibling page
            "<a href=\"/terms\">Terms</a> · "

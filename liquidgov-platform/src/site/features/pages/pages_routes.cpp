@@ -4,7 +4,8 @@
 #include "site/features/map/map_page.hpp"
 #include "site/features/pages/genesis.hpp"
 #include "site/features/pages/home.hpp"
-#include "site/features/pages/static_pages.hpp"
+#include "site/features/pages/laws.hpp"
+#include "site/features/pages/disclosure_pages.hpp"
 #include "site/ui/wrap.hpp"
 
 namespace liquidgov::site {

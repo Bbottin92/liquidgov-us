@@ -1,9 +1,9 @@
-#include "site/features/pages/static_pages.hpp"
+// laws.cpp: the Laws pages (/laws and /laws/<n>): the charter's chapters, the overview list, and one chapter with its recorded narration.
+#include "site/features/pages/laws.hpp"
 #include "site/core/html.hpp"
 #include "site/ui/shell.hpp"
 
 namespace liquidgov::site {
-
 
 const std::vector<LawChapter>& law_chapters() {
     static const std::vector<LawChapter> chapters = {
@@ -284,98 +284,6 @@ std::string laws_chapter_body(size_t n) {
                "and most of that is still a citizen vote.</p>"
              : "") +
            nav;
-}
-
-std::string control_body() {
-    return "<h1>Who holds control</h1>"
-           "<p class=\"lede\">Genesis operators run the machines and say so in public.</p>"
-           "<div class=\"card\"><p><strong>Operator of this copy:</strong> Brandon Bottin.</p>"
-           "<p><strong>As of:</strong> September 2026.</p>"
-           "<p>That name is a disclosure of who can change this software and this store today. "
-           "It is not an office. It is not a claim that the association already governs anyone.</p>"
-           "<p class=\"warn\">Control of the website is meant to end when a working election exists among enrolled citizens. "
-           "Governmental authority is a later landslide, not this page.</p>"
-           "<p class=\"muted\">This is a Beta build of the association’s door — some of what's described here is still being built.</p></div>"
-           "<div class=\"card\"><p class=\"eyebrow\">Who runs this</p>"
-           "<table class=\"record\">"
-           "<tr><td>This site</td><td>Held by one person. Temporary, and replaced the moment there is anything to replace it with.</td></tr>"
-           "<tr><td>Your account</td><td>A platform account. Not a citizen identity, not a vote, not standing.</td></tr>"
-           "<tr><td>Elections</td><td>None held. Real authority would come later, from a working election.</td></tr>"
-           "<tr><td>Your data</td><td>The phone number itself is not kept &mdash; only a fingerprint, so a deleted account cannot immediately reopen under the same number. "
-           "Sign in to <a href=\"/login?next=/export\">export</a> or delete from Settings.</td></tr>"
-           "</table></div>"
-           "<div class=\"card\"><p class=\"eyebrow\">Voting</p><h3>Nothing is awaiting your vote.</h3>"
-           "<p class=\"muted\">No election has been held. This exists so the mechanism is testable, not "
-           "because anyone here holds a seat.</p>"
-           "<p class=\"muted\">Your account is a platform account. It is not a citizen identity and it "
-           "casts no vote.</p>"
-           "<p><a href=\"/login?next=/proposals\">Proposals</a> are an unofficial straw poll any member can open or vote on, "
-           "explicitly not a binding vote. Sign in to see them.</p></div>";
-}
-
-// Honest, short, and already true of the live site. Not a lawyer's privacy
-// policy — the same facts /control already names, on their own page so
-// a shared link and a footer have somewhere to land. /about is the
-// operator disclosure; /terms is how the association works.
-std::string privacy_body() {
-    return "<h1>What we keep</h1>"
-           "<p class=\"lede\">Not a government. A platform account is not a citizen identity.</p>"
-           "<div class=\"card\"><h2>Sign-in</h2>"
-           "<p>Username and password. A phone is bound at signup so a deleted account cannot immediately reopen under the same number. "
-           "The number itself is not kept &mdash; only a fingerprint.</p>"
-           "<p>A session cookie (<code>lg_session</code>) keeps you signed in.</p></div>"
-           "<div class=\"card\"><h2>What you put here</h2>"
-           "<p>Posts, mail, and drawings stay until you delete them, or until an operator removes spam. "
-           "Messages on this copy are stored so the operator can read them. " // Brandon 2026-11-11 decision 5
-           "Friends are mutual accept. A block hides you from that person on civic pages.</p>"
-           "<p>Sign in to <a href=\"/login?next=/export\">export</a> or delete from <a href=\"/login?next=/settings\">Settings</a>.</p></div>"
-           "<p class=\"muted\">The operator of this copy is named on <a href=\"/control\">who holds control</a>.</p>";
-}
-
-std::string terms_body() {
-    return "<h1>How this association works</h1>"
-           "<p class=\"lede\">LiquidGov.US is a voluntary association. Three rules hold: do not steal, do not damage, do not deprive of liberty.</p>"
-           "<div class=\"card\">"
-           "<p>Nothing here is a government. Nothing here binds you unless you chose it. "
-           "Proposals are an unofficial straw poll, not a binding vote. No election has been held.</p>"
-           "<p>Your account is a platform account, not a citizen identity, not a vote, and not standing.</p>"
-           "<p>The operator can change this software and this store today. That is disclosed on "
-           "<a href=\"/control\">who holds control</a>. It is not an office.</p>"
-           "</div>"
-           "<p class=\"muted\"><a href=\"/laws\">The three laws</a> · <a href=\"/privacy\">What we keep</a></p>";
-}
-
-std::string install_body() {
-    return "<h1>Install this as an app</h1>"
-           "<p class=\"lede\">Not a download from a store &mdash; your browser turning this site into its "
-           "own window, with its own icon, and no address bar in the way.</p>"
-           "<div class=\"card\"><h3>iPhone or iPad (Safari)</h3>"
-           "<table class=\"record\">"
-           "<tr><td>1</td><td>Open liquidgov.us in Safari or Brave (Chrome on iPhone cannot add to Home Screen).</td></tr>"
-           "<tr><td>2</td><td>Tap the Share icon (a square with an arrow pointing up), in the bottom toolbar.</td></tr>"
-           "<tr><td>3</td><td>Scroll down and tap <strong>Add to Home Screen</strong>.</td></tr>"
-           "<tr><td>4</td><td>Tap <strong>Add</strong>. The icon now opens LiquidGov.US on its own, no browser chrome.</td></tr>"
-           "</table></div>"
-           "<div class=\"card\"><h3>Android (Chrome)</h3>"
-           "<table class=\"record\">"
-           "<tr><td>1</td><td>Open liquidgov.us in Chrome.</td></tr>"
-           "<tr><td>2</td><td>Tap the &vellip; menu in the top-right corner.</td></tr>"
-           "<tr><td>3</td><td>Tap <strong>Install app</strong> (some versions show it as \"Add to Home screen\").</td></tr>"
-           "<tr><td>4</td><td>Confirm. Chrome may also offer this itself as a banner or an install icon in the "
-           "address bar &mdash; either one does the same thing.</td></tr>"
-           "</table></div>"
-           "<div class=\"card\"><h3>Windows, Mac, or Linux (Chrome or Edge)</h3>"
-           "<table class=\"record\">"
-           "<tr><td>1</td><td>Open liquidgov.us in Chrome or Edge.</td></tr>"
-           "<tr><td>2</td><td>Look for an install icon in the address bar (a small monitor with a down arrow, "
-           "or a &oplus;) &mdash; or open the &vellip; menu and look for <strong>Install LiquidGov.US&hellip;</strong>.</td></tr>"
-           "<tr><td>3</td><td>Click <strong>Install</strong>. It opens in its own window from now on, and shows up "
-           "in your Start menu, Dock, or applications list like anything else installed.</td></tr>"
-           "</table></div>"
-           "<div class=\"card\"><p class=\"muted\">Any other browser: look for <strong>Add to Home Screen</strong> or "
-           "<strong>Install</strong> in its share or menu button &mdash; the exact wording varies, but nearly every "
-           "current mobile and desktop browser has some version of it. Nothing here needs installing to just use "
-           "the site in a normal browser tab; this only changes how you open it.</p></div>";
 }
 
 }  // namespace liquidgov::site

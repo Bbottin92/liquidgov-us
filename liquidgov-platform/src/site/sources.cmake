@@ -35,7 +35,8 @@ set(LG_SITE_SOURCES
   src/site/features/pages/genesis.cpp
   src/site/features/map/map_page.cpp
   src/site/features/pages/home.cpp
-  src/site/features/pages/static_pages.cpp
+  src/site/features/pages/laws.cpp
+  src/site/features/pages/disclosure_pages.cpp
   src/site/features/admin/admin.cpp
   src/site/features/outside/outside.cpp
   src/site/features/preview/preview.cpp

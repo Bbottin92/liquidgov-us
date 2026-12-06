@@ -1,6 +1,7 @@
 // download_page.cpp: the remEMBERer download page (/remember) and the installer's file name.
 // The installer and its checksum (<installer>.sha256) are NOT in the repository: they are placed on the server in the downloads folder (LIQUIDGOV_DOWNLOADS, default downloads/),
 // so the page says "not available yet" until they are. An optional Monero address is read from monero-address.txt there and shown only if it looks like one.
+// The two pictures (the remEMBERer banner and Monero's own symbol) are site assets, listed in ui/static_files.cpp.
 #include "site/features/pages/download_page.hpp"
 #include "site/core/html.hpp"
 
@@ -28,6 +29,11 @@ bool is_hex64(const std::string& s) {
     for (char c : s) if (!std::isxdigit(static_cast<unsigned char>(c))) return false;
     return true;
 }
+
+// one small benefit card
+std::string benefit(const std::string& title, const std::string& text) {
+    return "<div class=\"card\" style=\"flex:1 1 200px;margin:0\"><h3 style=\"margin-top:0\">" + title + "</h3><p class=\"muted\" style=\"margin-bottom:0\">" + text + "</p></div>";
+}
 }  // namespace
 
 std::string download_file_name() { return std::string("remEMBERer-Setup-") + kVersion + ".exe"; }
@@ -42,33 +48,41 @@ bool looks_like_monero_address(const std::string& s) {
 
 std::string download_body() {
     std::string out =
-        "<h1>remEMBERer</h1>"
-        "<p class=\"lede\">A program for your own computer that keeps the lessons you and your AI helpers have learned, so a mistake you fixed once is not made again. "
-        "It works without the internet and never connects to this site.</p>";
+        "<div style=\"text-align:center;margin:.4rem 0 1.2rem\">"
+        "<img src=\"/assets/remember-logo.png\" alt=\"remEMBERer\" width=\"320\" height=\"84\" style=\"max-width:80%;height:auto\"></div>"
+        "<h1 style=\"text-align:center;margin-top:0\">Your AI helpers forget. This remembers.</h1>"
+        "<p class=\"lede\" style=\"text-align:center\">remEMBERer is a small program that keeps the lessons you and your AI helpers learn, "
+        "so the same mistake doesn't happen twice. It lives on your own computer and works without the internet.</p>"
+        "<div style=\"display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0\">" +
+        benefit("Yours alone", "Everything stays on your computer. No account, no cloud, nothing sent anywhere.") +
+        benefit("Lessons that stick", "Fix a mistake once and it is remembered, so you stop explaining the same thing again.") +
+        benefit("Connects when you choose", "Save a file from your map to share with LiquidGov.US, and bring a snapshot of the collective back. You decide what leaves.") +
+        "</div>";
 
     std::ifstream have(download_file_path(), std::ios::binary);
     if (have) {
         const std::string sum = first_line(download_file_path() + ".sha256");
-        out += "<div class=\"card\"><h2>Download for Windows</h2>"
-               "<p class=\"row\"><a class=\"btn\" href=\"/download/" + download_file_name() + "\">Download " + html_escape(download_file_name()) + "</a></p>"
-               "<p class=\"muted\">No account needed. This is an early version and the installer is not code-signed yet, so Windows may ask you to confirm before it runs. "
+        out += "<div class=\"card\" style=\"text-align:center\"><h2 style=\"margin-top:0\">Download for Windows</h2>"
+               "<p class=\"row\" style=\"justify-content:center\"><a class=\"btn\" href=\"/download/" + download_file_name() + "\">Download " + html_escape(download_file_name()) + "</a></p>"
+               "<p class=\"muted\">Free, and no account needed. This is an early version and the installer is not code-signed yet, so Windows may ask you to confirm before it runs. "
                "To check the file is the one published here, compare its SHA-256 checksum";
-        if (is_hex64(sum)) out += ": <code>" + html_escape(sum) + "</code>";
+        if (is_hex64(sum)) out += ":<br><code style=\"word-break:break-all\">" + html_escape(sum) + "</code>";
         out += ".</p></div>";
     } else {
-        out += "<div class=\"card\"><h2>Download for Windows</h2><p class=\"muted\">The installer is not available here yet.</p></div>";
+        out += "<div class=\"card\" style=\"text-align:center\"><h2 style=\"margin-top:0\">Download for Windows</h2><p class=\"muted\">The installer is not available here yet.</p></div>";
     }
-
-    out += "<div class=\"card\"><h2>How it connects to this site</h2>"
-           "<p>It never talks to LiquidGov.US directly. You can save a small file from your map (only what you choose to share), bring it here yourself, "
-           "and later bring a snapshot of the collective back as a file. Each pool you bring in is its own layer you can filter or remove.</p></div>";
 
     const std::string xmr = first_line(downloads_dir() + "/monero-address.txt");
     if (looks_like_monero_address(xmr))
-        out += "<div class=\"card\"><h2>Support it</h2>"
-               "<p>If you want to help, you can donate Monero. It is optional, needs no account, and nothing is tracked here.</p>"
-               "<p><code style=\"word-break:break-all\">" + html_escape(xmr) + "</code></p></div>";
+        out += "<div class=\"card\" style=\"text-align:center\">"
+               "<img src=\"/assets/monero-symbol.png\" alt=\"Monero\" width=\"72\" height=\"72\" style=\"display:block;margin:0 auto .4rem\">"
+               "<h2 style=\"margin-top:0\">Keep it going</h2>"
+               "<p>remEMBERer is made by one person and is free for everyone. If it helps you and you would like to chip in for a meal or the electric bill, "
+               "Monero is welcome: private, no account, no middleman. No pressure: it works exactly the same either way.</p>"
+               "<p class=\"muted\" style=\"margin-bottom:.3rem\">Monero address (tap to select it):</p>"
+               "<p><code style=\"word-break:break-all;user-select:all;display:block;padding:.6rem;border-radius:8px\">" + html_escape(xmr) + "</code></p></div>";
 
+    out += "<p class=\"muted\" style=\"text-align:center\">It never talks to LiquidGov.US directly: you carry files between them yourself, and you choose what goes in them.</p>";
     return out;
 }
 

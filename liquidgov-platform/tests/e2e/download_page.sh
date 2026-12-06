@@ -55,6 +55,11 @@ r=$(curl -s -D "$W/h.txt" -o "$W/got.exe" -w '%{http_code}' "$URL/download/$NAME
 check "the installer downloads" '[ "$r" = 200 ]' "$r"
 check "the downloaded bytes are the file's bytes" 'cmp -s $W/got.exe $W/dl/'$NAME "differs"
 check "it is sent as an attachment that browsers must not sniff" 'grep -qi "^Content-Disposition: attachment" $W/h.txt && grep -qi "^X-Content-Type-Options: nosniff" $W/h.txt' "headers"
+check "the page shows the remEMBERer banner and Monero's symbol" 'grep -q "src=\"/assets/remember-logo.png\"" $W/full.html && grep -q "src=\"/assets/monero-symbol.png\"" $W/full.html' "no image tags"
+for img in remember-logo monero-symbol; do
+    r=$(curl -s -o "$W/$img.png" -w '%{http_code} %{content_type}' "$URL/assets/$img.png")
+    check "/assets/$img.png is served as a PNG" '[ "$r" = "200 image/png" ] && [ "$(head -c 4 $W/$img.png | tail -c 3)" = PNG ]' "$r"
+done
 r=$(page /download/other.exe o.html); check "another name under /download/ is not served" '[ "$r" = 404 ]' "$r"
 r=$(curl -s --path-as-is -o "$W/o2.html" -w '%{http_code}' "$URL/download/../store.lgp"); check "a path out of the folder is not served" '[ "$r" = 404 ]' "$r"
 r=$(page / home.html); check "the footer links /remember" 'grep -q "<a href=\"/remember\">" $W/home.html' "no link"
@@ -64,7 +69,7 @@ stop
 echo '<script>alert(1)</script>' > "$W/dl/monero-address.txt"; echo "not-a-checksum" > "$W/dl/$NAME.sha256"
 start "$W/dl"
 r=$(page /remember odd.html); check "precondition: /remember answers 200 with odd files" '[ "$r" = 200 ]' "$r"
-check "script text in the address file is not shown" '! grep -q "alert(1)" $W/odd.html && ! grep -q "Support it" $W/odd.html' "shown"
+check "script text in the address file is not shown, and no donation card or Monero picture with it" '! grep -q "alert(1)" $W/odd.html && ! grep -q "Keep it going" $W/odd.html && ! grep -q "monero-symbol" $W/odd.html' "shown"
 check "a checksum that is not 64 hex characters is not shown" '! grep -q "not-a-checksum" $W/odd.html' "shown"
 stop
 
@@ -72,7 +77,7 @@ stop
 rm -f "$W/dl/"*
 start "$W/dl"
 r=$(page /remember none.html); check "precondition: /remember answers 200 with nothing to download" '[ "$r" = 200 ]' "$r"
-check "it says the installer is not available yet, with no link" 'grep -q "not available here yet" $W/none.html && ! grep -q "/download/" $W/none.html' "no message or a link"
+check "it says the installer is not available yet, with no link, and shows no Monero picture without an address" 'grep -q "not available here yet" $W/none.html && ! grep -q "/download/" $W/none.html && ! grep -q "monero-symbol" $W/none.html' "no message, a link or a picture"
 r=$(page /download/$NAME gone.html); check "the download address answers 404 when there is no file" '[ "$r" = 404 ]' "$r"
 stop
 

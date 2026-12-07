@@ -4,6 +4,8 @@
 #include "site/core/html.hpp"
 #include "site/ui/assets.hpp"
 #include "site/ui/favicon_cookies.hpp"
+#include "site/ui/page_icon.hpp"
+#include "site/ui/page_share.hpp"
 #include "site/ui/remember_link.hpp"
 #include "site/core/http.hpp"
 #include "site/features/profile/portrait.hpp"
@@ -148,12 +150,17 @@ std::string page_wrap(const std::string& title, const std::string& navhtml, cons
     // (2026-11-16: Brandon edits these from /admin/preview; a blank field keeps the built-in text and picture, which now
     // live in features/preview/preview.cpp.)
     const SitePreview preview = site_preview();
-    const std::string og_desc = html_escape(preview.description.empty() ? preview_builtin_description() : preview.description);
-    const std::string og_title = preview.title.empty() ? full_title : html_escape(preview.title);
+    // A page can ask for its own card (the /remember page shows the remEMBERer logo): page_share.hpp.
+    const PageShare ask = page_share(body);
+    const std::string og_desc = html_escape(!ask.description.empty() ? ask.description
+                                            : preview.description.empty() ? preview_builtin_description() : preview.description);
+    const std::string og_title = !ask.title.empty() ? html_escape(ask.title)
+                                 : preview.title.empty() ? full_title : html_escape(preview.title);
     // One shared image site-wide. v4 is a new path because v3 (and v2
     // before it) is cached immutable for a year on crawlers.
-    const std::string og_image = preview.image_mime.empty() ? preview_builtin_image_url()
-                                                            : "https://liquidgov.us/preview-image?v=" + preview.image_version;
+    const std::string og_image = !ask.image_url.empty() ? ask.image_url
+                                 : preview.image_mime.empty() ? preview_builtin_image_url()
+                                 : "https://liquidgov.us/preview-image?v=" + preview.image_version;
     // Facebook's Sharing Debugger flags og:url as a missing-but-recommended
     // property if it's absent -- it's what the scraper treats as this
     // page's canonical identity (and what like/share counts attribute to).
@@ -184,7 +191,7 @@ std::string page_wrap(const std::string& title, const std::string& navhtml, cons
            "<meta name=\"twitter:title\" content=\""+og_title+"\">"
            "<meta name=\"twitter:description\" content=\""+og_desc+"\">"
            "<meta name=\"twitter:image\" content=\""+og_image+"\">"
-           "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">"
+           +page_icon_link(body)+
            // Installable as a standalone app (see /install for the actual
            // per-platform instructions): a manifest is what turns Chrome/
            // Edge/Android's browser-menu "Install"/"Add to Home screen"

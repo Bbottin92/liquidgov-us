@@ -11,6 +11,9 @@ set(LG_SITE_SOURCES
   src/site/ui/favicon_cookies.cpp
   src/site/ui/shell.cpp
   src/site/ui/remember_link.cpp
+  src/site/ui/page_marker.cpp
+  src/site/ui/page_icon.cpp
+  src/site/ui/page_share.cpp
   src/site/features/assets/apps_page.cpp
   src/site/core/http.cpp
   src/site/core/http_headers.cpp

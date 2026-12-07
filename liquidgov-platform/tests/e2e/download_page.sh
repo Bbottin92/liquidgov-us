@@ -56,7 +56,12 @@ check "the installer downloads" '[ "$r" = 200 ]' "$r"
 check "the downloaded bytes are the file's bytes" 'cmp -s $W/got.exe $W/dl/'$NAME "differs"
 check "it is sent as an attachment that browsers must not sniff" 'grep -qi "^Content-Disposition: attachment" $W/h.txt && grep -qi "^X-Content-Type-Options: nosniff" $W/h.txt' "headers"
 check "the page shows the remEMBERer banner and Monero's symbol" 'grep -q "src=\"/assets/remember-logo.png\"" $W/full.html && grep -q "src=\"/assets/monero-symbol.png\"" $W/full.html' "no image tags"
-for img in remember-logo monero-symbol; do
+# the tab icon and the shared-link card show remEMBERer, not LiquidGov (Brandon 2026-12-06)
+check "the tab icon is remEMBERer's" 'grep -q "<link rel=\"icon\" href=\"/assets/remember-icon.png\" type=\"image/png\">" $W/full.html && ! grep -q "href=\"/favicon.svg\"" $W/full.html' "icon link"
+check "the shared-link card names remEMBERer and uses its image" 'grep -q "og:image\" content=\"https://liquidgov.us/assets/remember-share.png\"" $W/full.html && grep -q "twitter:image\" content=\"https://liquidgov.us/assets/remember-share.png\"" $W/full.html && grep -q "og:title\" content=\"remEMBERer" $W/full.html' "og tags"
+# (the <!--lg:...--> marker comments stay in the HTML, invisible, like <!--lg:no-drop-->; they carry only public text)
+r=$(page / home.html); check "other pages keep the LiquidGov icon and card" 'grep -q "href=\"/favicon.svg\"" $W/home.html && ! grep -q "remember-share" $W/home.html' "home changed"
+for img in remember-logo monero-symbol remember-icon remember-share; do
     r=$(curl -s -o "$W/$img.png" -w '%{http_code} %{content_type}' "$URL/assets/$img.png")
     check "/assets/$img.png is served as a PNG" '[ "$r" = "200 image/png" ] && [ "$(head -c 4 $W/$img.png | tail -c 3)" = PNG ]' "$r"
 done

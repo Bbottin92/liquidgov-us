@@ -48,6 +48,10 @@ bool looks_like_monero_address(const std::string& s) {
 
 std::string download_body() {
     std::string out =
+        "<!--lg:icon=/assets/remember-icon.png-->"   // the tab shows remEMBERer's own icon (page_icon.cpp)
+        "<!--lg:share-title=remEMBERer: your AI helpers forget. This remembers.-->"   // the shared-link card (page_share.cpp)
+        "<!--lg:share-desc=A small free program that keeps the lessons you and your AI helpers learn, so the same mistake doesn't happen twice.-->"
+        "<!--lg:share-image=/assets/remember-share.png-->"
         "<div style=\"text-align:center;margin:.4rem 0 1.2rem\">"
         "<img src=\"/assets/remember-logo.png\" alt=\"remEMBERer\" width=\"320\" height=\"84\" style=\"max-width:80%;height:auto\"></div>"
         "<h1 style=\"text-align:center;margin-top:0\">Your AI helpers forget. This remembers.</h1>"

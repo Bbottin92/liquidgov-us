@@ -84,6 +84,8 @@ const StaticFile kFiles[] = {
     // the /remember page: the remEMBERer banner, and Monero's own symbol (getmonero.org press kit, monero-symbol-on-white-480.png)
     {"/assets/remember-logo.png", "assets/remember-logo.png", PNG, Cache::Day},
     {"/assets/monero-symbol.png", "assets/monero-symbol.png", PNG, Cache::Day},
+    {"/assets/remember-icon.png", "assets/remember-icon.png", PNG, Cache::Day},   // the /remember tab icon
+    {"/assets/remember-share.png", "assets/remember-share.png", PNG, Cache::Day}, // the /remember shared-link card, 1200x630
     // share images (v1..v4, old shares still resolve) and the intro video: a year, immutable
     {"/assets/og-image-v4.jpg", "assets/og-image-v4.jpg", JPG, Cache::Year},
     {"/assets/og-image-v3.jpg", "assets/og-image-v3.jpg", JPG, Cache::Year},

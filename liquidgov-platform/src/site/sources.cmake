@@ -40,6 +40,7 @@ set(LG_SITE_SOURCES
   src/site/features/notices/notices.cpp
   src/site/features/mail/mail_pages.cpp
   src/site/features/canvas/canvas.cpp
+  src/site/features/canvas/canvas_icons.cpp
   src/site/features/live/live_sessions.cpp
   src/site/features/jukebox/jukebox_script.cpp
   src/site/features/jukebox/jukebox_widget.cpp
@@ -68,25 +69,41 @@ set(LG_SITE_SOURCES
   src/site/features/system/system_routes.cpp
   src/site/features/assets/assets_routes.cpp
   src/site/features/jukebox/jukebox_routes.cpp
+  src/site/features/jukebox/jukebox_lookup_routes.cpp
+  src/site/features/jukebox/jukebox_me_routes.cpp
+  src/site/features/jukebox/jukebox_owner_routes.cpp
   src/site/features/mail/mail_routes.cpp
+  src/site/features/mail/mail_group_page_routes.cpp
+  src/site/features/mail/mail_send_routes.cpp
+  src/site/features/mail/mail_group_post_routes.cpp
   src/site/features/push/push_routes.cpp
   src/site/features/pages/pages_routes.cpp
   src/site/features/auth/auth_routes.cpp
   src/site/features/live/live_routes.cpp
   src/site/features/canvas/canvas_routes.cpp
   src/site/features/feed/feed_routes.cpp
+  src/site/features/feed/feed_mix.cpp
+  src/site/features/feed/feed_post_routes.cpp
+  src/site/features/feed/feed_compose_routes.cpp
   src/site/features/globe/globe_routes.cpp
   src/site/features/proposals/proposals_routes.cpp
   src/site/features/profile/profile_routes.cpp
+  src/site/features/profile/profile_page_routes.cpp
+  src/site/features/profile/profile_edit_routes.cpp
   src/site/features/profile/portrait_history.cpp
   src/site/features/here/here_routes.cpp
   src/site/features/styles/styles_routes.cpp
   src/site/features/people/people_routes.cpp
   src/site/features/communities/communities_routes.cpp
   src/site/features/map/map_routes.cpp
+  src/site/features/map/map_node_routes.cpp
+  src/site/features/map/map_city_routes.cpp
   src/site/features/map/map_search.cpp
   src/site/features/notices/notices_routes.cpp
   src/site/features/settings/settings_routes.cpp
+  src/site/features/settings/settings_export_routes.cpp
+  src/site/features/settings/settings_account_routes.cpp
+  src/site/features/settings/settings_privacy_routes.cpp
   src/site/features/admin/admin_routes.cpp
   src/site/router.cpp
 )

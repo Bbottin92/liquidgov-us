@@ -10,7 +10,7 @@
 
 namespace liquidgov::site {
 
-std::optional<std::string> settings_routes(Route& r) {
+std::optional<std::string> settings_routes_pages(Route& r) {
     LG_ROUTE_LOCALS(r)
     if(method=="GET"&&path=="/settings/password") {
         if(!acc) return need_login();
@@ -206,176 +206,14 @@ std::optional<std::string> settings_routes(Route& r) {
         html += intro_setting_card(user, p.intro_every_visit);
         return pg("Settings", html);
     }
-    // The intro video's toggle on its own page (the intro's "Turn off in Settings" link): open to everyone, since a
-    // logged-out visitor's choice is kept on their browser (intro.js); signed in, it is the account's.
-    if(method=="GET"&&path=="/settings/intro") {
-        std::string html = "<h1>Settings</h1>";
-        if (acc) html += "<p class=\"muted\"><a href=\"/settings\">&lsaquo; All settings</a></p>";
-        html += intro_setting_card(acc ? user : std::string(), acc && g_store.prefs_of(user).intro_every_visit);
-        return pg("Settings", html);
-    }
-    if(method=="POST"&&path=="/settings/intro") {
-        if(!acc) return need_login();
-        auto f = parse_form(body);
-        auto p = g_store.prefs_of(user);
-        p.intro_every_visit = f[kIntroPref]=="1";
-        g_store.set_prefs(user, p);
-        return http_redir("/settings#intro");
-    }
+    return std::nullopt;
+}
 
-    if(method=="GET"&&path=="/export") {
-        if(!acc) return need_login();
-        std::ostringstream o;
-        o << "LiquidGov.US platform export\n";
-        o << "This is platform data. It is not the governance kernel.\n\n";
-        o << "username: " << user << "\n";
-        o << "created_at: " << fmt_time(acc->created_at) << "\n";
-        o << "blurb: " << g_store.blurb(acc->id) << "\n";
-        o << "profile css:\n" << g_store.author_css(acc->id) << "\n\n";
-        {
-            auto hc = g_store.here_choice(user);
-            o << "dots on profile pages: " << (!hc ? "not chosen (hidden)" : *hc ? "yes" : "no") << "\n\n";
-        }
-        for (const auto& s : g_store.styles())
-            if (s.author == user) o << "published style #" << s.id << " \"" << s.name << "\":\n" << s.css << "\n\n";
-        o << "friends:\n";
-        for (auto& n : g_store.friends_of(user)) o << "  " << n << "\n";
-        o << "\ncommunities:\n";
-        for (auto& c : g_store.communities_of(user)) o << "  " << c.slug << " " << c.name << "\n";
-        o << "\nposts you wrote:\n";
-        for (auto& p : g_store.posts_by(user)) {
-            o << "  [" << fmt_time(p.ts) << "] ";
-            if (!p.community.empty()) o << "/" << p.community << " ";
-            o << p.text << "\n";
-        }
-        o << "\nmessages you sent:\n";
-        for (auto& m : g_store.mail_sent_by(user)) {
-            o << "  to " << m.to << " [" << fmt_time(m.ts) << "] " << m.text << "\n";
-        }
-        auto pr = g_store.prefs_of(user);
-        o << "\nsettings:\n";
-        o << "  findability: " << static_cast<int>(pr.findability) << "\n";
-        o << "  group_invite_confirm: " << (pr.group_invite_confirm?"yes":"no") << "\n";
-        std::string extra = "Content-Disposition: attachment; filename=\"liquidgov-export.txt\"\r\n";
-        extra += "Cache-Control: no-store\r\n";
-        return http_raw("200 OK", "text/plain; charset=utf-8", o.str(), extra);
-    }
-    if(method=="POST"&&path=="/settings/revoke") {
-        if(!acc) return need_login();
-        auto target = parse_form(body)["sid"];
-        bool current = target == sid;
-        bool owned = false;
-        for (const auto& s : g_store.sessions_for(acc->id)) {
-            if (s.id == target) { owned = true; break; }
-        }
-        if (owned) logout(g_store, target);
-        if (current) return http_redir("/login", clear_cookie());
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/logout-all") {
-        if(!acc) return need_login();
-        logout_all_devices(g_store, acc->id, sid);
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/password") {
-        if(!acc) return need_login();
-        auto f=parse_form(body);
-        // A Google-only account has no real password yet -- its hash is
-        // the same dummy_hash() placeholder login() uses for a timing-
-        // safe "unknown username" rejection, which by design never
-        // verifies against anything. Skip the current-password check
-        // only for that exact placeholder; a real account still has to
-        // prove its current password like always.
-        const bool has_real_password = acc->password_hash != dummy_hash();
-        if ((has_real_password && !verify_password(f["current"], acc->password_hash)) || f["next"].empty())
-            return http_redir("/settings/password?err=password");
-        if (f["next"].size() < 8)
-            return http_redir("/settings/password?err=short");
-        if (g_breach.is_breached(f["next"]))
-            return http_redir("/settings/password?err=password");
-        g_store.set_password_hash(acc->id, hash_password(f["next"]));
-        return http_redir("/settings?ok=password");
-    }
-    // Hints for newcomers (Brandon 2026-11-16): on=0|1 turns the phase off or on, dismiss=<id> is "got it" for one hint,
-    // reset=1 shows the dismissed ones again. ajax=1 answers "ok"; otherwise back to the page you were on.
-    if(method=="POST"&&path=="/settings/hints") {
-        if(!acc) return need_login();
-        auto f=parse_form(body);
-        HintPrefs h = g_store.hints_of(user);
-        if (f.count("on")) h.on = f["on"] == "1";
-        if (f.count("dismiss") && !f["dismiss"].empty()) h.dismissed.push_back(f["dismiss"]);   // set_hints drops a bad id
-        if (f["reset"] == "1") h.dismissed.clear();
-        g_store.set_hints(user, h);
-        if (f["ajax"] == "1") return http_ok("ok");
-        std::string back = header_value(req, "Referer"), host = header_value(req, "Host");
-        if (host.empty() || (back.rfind("https://" + host + "/", 0) != 0 && back.rfind("http://" + host + "/", 0) != 0))
-            back = "/settings#hints";
-        return http_redir(back);
-    }
-    if(method=="POST"&&path=="/settings/map") {
-        if(!acc) return need_login();
-        auto f=parse_form(body);
-        MapPrefs mp;
-        mp.show = f["show"] == "1";
-        mp.groups = f["groups"] == "1";
-        mp.posts = f["posts"] == "1";
-        mp.comments = f["comments"] == "1";
-        mp.friends = f["friends"] == "1";
-        mp.pains = f["pains"] == "1";
-        g_store.set_map_prefs(user, mp); // pains off deletes what it found
-        return http_redir("/settings#map-privacy");
-    }
-    if(method=="POST"&&path=="/settings/privacy") {
-        if(!acc) return need_login();
-        auto f=parse_form(body);
-        auto p = g_store.prefs_of(user);
-        int fv = 1;
-        try { fv = std::stoi(f["findability"]); } catch (...) { fv = 1; }
-        if (fv < 0 || fv > 2) fv = 1;
-        p.findability = static_cast<Findability>(fv);
-        p.group_invite_confirm = f["group_invite_confirm"] == "1";
-        p.presence_hide = f["presence_hide"] == "1";
-        auto vis_of = [&](const std::string& field, Visibility fallback) {
-            int v = static_cast<int>(fallback);
-            try { v = std::stoi(f[field]); } catch (...) { v = static_cast<int>(fallback); }
-            if (v < 0 || v > 3) v = static_cast<int>(fallback);
-            return static_cast<Visibility>(v);
-        };
-        p.profile_visibility = vis_of("profile_visibility", p.profile_visibility);
-        p.posts_visibility = vis_of("posts_visibility", p.posts_visibility);
-        g_store.set_prefs(user, p);
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/notify") {
-        if(!acc) return need_login();
-        auto f=parse_form(body);
-        auto p = g_store.prefs_of(user);
-        p.notify_friend = f["notify_friend"]=="1";
-        p.notify_message = f["notify_message"]=="1";
-        p.notify_group = f["notify_group"]=="1";
-        g_store.set_prefs(user, p);
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/unblock") {
-        if(!acc) return need_login();
-        g_store.unblock(user, parse_form(body)["who"]);
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/block") {
-        if(!acc) return need_login();
-        auto f = parse_form(body);
-        auto who = trim_ws(f["who"]);
-        if (valid_username(who) && who != user) g_store.block(user, who, trim_ws(f["reason"]));
-        return http_redir("/settings");
-    }
-    if(method=="POST"&&path=="/settings/delete") {
-        if(!acc) return need_login();
-        auto confirm = trim_ws(parse_form(body)["confirm"]);
-        if (confirm != user) return http_redir("/settings?err=delete");
-        clear_avatar(g_blobs, g_store, acc->id);
-        g_store.delete_account(acc->id);
-        return http_redir("/", clear_cookie());
-    }
+std::optional<std::string> settings_routes(Route& r) {
+    if (auto o = settings_routes_pages(r)) return o;
+    if (auto o = settings_routes_export(r)) return o;
+    if (auto o = settings_routes_account(r)) return o;
+    if (auto o = settings_routes_privacy(r)) return o;
     return std::nullopt;
 }
 

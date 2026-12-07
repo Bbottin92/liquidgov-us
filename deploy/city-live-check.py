@@ -90,8 +90,9 @@ def main():
 
     status, _headers, body = fetch("/install")
     text = body.decode("utf-8", "replace")
-    check("install", status == 200 and text.count("<h2") == 1 and "One LiquidGov icon" in text
-          and "<h2>LiquidGov</h2>" in text, "status=%s h2=%s" % (status, text.count("<h2")))
+    # Two apps are listed (LiquidGov, remEMBERer): one heading each (assets/apps/*.html).
+    check("install", status == 200 and text.count("<h2") == 2 and "One LiquidGov icon" in text
+          and "<h2>LiquidGov</h2>" in text and "<h2>remEMBERer</h2>" in text, "status=%s h2=%s" % (status, text.count("<h2")))
 
     for name, path, dest in (
         ("app-social", "/app/social", "/feed"),

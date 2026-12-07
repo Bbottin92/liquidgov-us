@@ -4,6 +4,7 @@
 #include "site/core/html.hpp"
 #include "site/ui/assets.hpp"
 #include "site/ui/favicon_cookies.hpp"
+#include "site/ui/remember_link.hpp"
 #include "site/core/http.hpp"
 #include "site/features/profile/portrait.hpp"
 #include "site/features/mail/mail_pages.hpp"
@@ -218,6 +219,7 @@ std::string page_wrap(const std::string& title, const std::string& navhtml, cons
            "</svg>"
            "<div><div class=\"word\"><strong>LiquidGov</strong><span class=\"tld\">.US</span></div>"
            "<div class=\"tagline\">Civic association &middot; Beta</div></div></a>"
+           +remember_header_link()
            +[&]{
            std::string nav_out = navhtml;
            std::string header_toggle = toggle;

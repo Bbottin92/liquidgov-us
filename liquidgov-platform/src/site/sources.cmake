@@ -10,18 +10,29 @@ set(LG_SITE_SOURCES
   src/site/ui/static_files.cpp
   src/site/ui/favicon_cookies.cpp
   src/site/ui/shell.cpp
+  src/site/ui/remember_link.cpp
+  src/site/features/assets/apps_page.cpp
   src/site/core/http.cpp
+  src/site/core/http_headers.cpp
+  src/site/core/http_responses.cpp
+  src/site/core/http_text.cpp
+  src/site/core/http_wire.cpp
   src/site/core/ws_limits.cpp
   src/site/ui/wrap.cpp
   src/site/core/multipart.cpp
   src/site/core/names_categories.cpp
   src/site/features/pains/pains.cpp
   src/site/features/map/map_rules.cpp
+  src/site/features/map/map_words.cpp
+  src/site/features/map/map_gnode.cpp
+  src/site/features/map/map_links.cpp
   src/site/features/map/map_graph.cpp
   src/site/features/map/map_svg.cpp
   src/site/features/mail/mail_attachments.cpp
   src/site/features/profile/portrait.cpp
   src/site/features/here/here.cpp
+  src/site/features/here/here_ticket.cpp
+  src/site/features/here/here_page.cpp
   src/site/features/credibility/credibility.cpp
   src/site/features/styles/styles.cpp
   src/site/features/jukebox/jukebox_browse.cpp
@@ -32,6 +43,8 @@ set(LG_SITE_SOURCES
   src/site/features/live/live_sessions.cpp
   src/site/features/jukebox/jukebox_script.cpp
   src/site/features/jukebox/jukebox_widget.cpp
+  src/site/features/jukebox/jukebox_add_form.cpp
+  src/site/features/jukebox/jukebox_coverflow.cpp
   src/site/features/pages/genesis.cpp
   src/site/features/map/map_page.cpp
   src/site/features/pages/home.cpp
@@ -39,6 +52,10 @@ set(LG_SITE_SOURCES
   src/site/features/pages/disclosure_pages.cpp
   src/site/features/pages/download_page.cpp
   src/site/features/admin/admin.cpp
+  src/site/features/admin/admin_proposals.cpp
+  src/site/features/admin/admin_styles.cpp
+  src/site/features/admin/admin_comments.cpp
+  src/site/features/admin/admin_lists.cpp
   src/site/features/outside/outside.cpp
   src/site/features/preview/preview.cpp
   src/site/features/preview/preview_routes.cpp

@@ -9,4 +9,7 @@ std::string jukebox_standalone_page(const std::string& yt_key, const std::string
 std::string jukebox_widget(const std::string& owner, bool owner_view, const std::string& viewer,
                             const std::map<std::string,std::string>& qs);
 
+// The form for adding a track (jukebox_add_form.cpp); the cover-flow list (jukebox_coverflow.cpp) shows it.
+std::string jukebox_add_form(const std::string& post_target, const std::string& note);
+
 }  // namespace liquidgov::site

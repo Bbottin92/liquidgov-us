@@ -31,4 +31,7 @@ struct GLink { GNode to; std::string edge; };
 std::optional<GNode> map_gnode(const std::string& id, const std::string& viewer);
 std::vector<GLink> map_links(const std::string& id, const std::string& viewer);
 
+// Whether the viewer has flowed (kept) a subject phrase themselves; shared by map_rules.cpp and map_links.cpp.
+bool viewer_flowed_subject(const std::string& viewer, const std::string& phrase);
+
 }  // namespace liquidgov::site

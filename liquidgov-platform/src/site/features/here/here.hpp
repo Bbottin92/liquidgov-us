@@ -26,4 +26,7 @@ std::string here_settings_card(const std::string& user);
 // The required Yes/No radios on the signup form (nothing pre-selected).
 std::string here_signup_fields();
 
+// Used inside the here module only (here.cpp and here_ticket.cpp).
+std::string here_take_ticket(const std::string& t);
+
 }  // namespace liquidgov::site

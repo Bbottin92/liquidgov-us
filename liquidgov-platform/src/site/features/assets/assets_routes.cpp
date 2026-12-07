@@ -1,5 +1,6 @@
 #include "site/features/assets/assets_routes.hpp"
 #include "site/core/http.hpp"
+#include "site/features/assets/apps_page.hpp"
 #include "site/ui/assets.hpp"
 #include "site/ui/favicon_cookies.hpp"
 #include "site/ui/static_files.hpp"
@@ -121,8 +122,7 @@ std::optional<std::string> assets_routes(Route& r) {
         return http_redir(back, extra);
     }
     if(method=="GET"&&(path=="/install"||path=="/apps")) {
-        std::ifstream in("assets/apps.html"); std::ostringstream body; if(in) body<<in.rdbuf();
-        return pg("Get the app", body.str());
+        return pg("Get the app", apps_page_body("assets/apps"));
     }
     // The separate Messages/Social/Civic apps are gone (one app now). Their old
     // install pages send people to the real page those apps opened.

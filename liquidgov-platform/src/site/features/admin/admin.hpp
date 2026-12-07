@@ -23,4 +23,12 @@ bool archive_deleted_style(const ProfileStyle& s, const std::string& by);
 std::string admin_styles_page(const std::string& msg);
 std::string admin_preview_page(const std::string& done);   // /admin/preview: the site's link preview card
 
+// Shared by the admin page modules (admin*.cpp): the nav bar, the page heading, byte text, the search box and its matcher.
+std::string admin_nav(const char* active);
+std::string admin_header();
+std::string fmt_bytes(std::size_t n);
+std::string admin_programs_cell(const std::string& username);
+bool admin_matches(const std::string& hay, const std::string& needle);
+std::string admin_search_form(const char* action, const std::string& q, const char* hint = "Author or words");
+
 }  // namespace liquidgov::site

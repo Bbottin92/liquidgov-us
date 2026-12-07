@@ -16,7 +16,10 @@ def check(ok, what):
         failed += 1; print("  FAIL " + what)
 def rd(p): return open(os.path.join(ROOT, p), encoding="utf-8").read()
 
-apps = rd("liquidgov-platform/assets/apps.html")
+# /apps is joined from the fragment files in assets/apps/ (apps_page.cpp), in name order.
+_apps_dir = os.path.join(ROOT, "liquidgov-platform/assets/apps")
+apps = "".join(rd("liquidgov-platform/assets/apps/" + n) for n in sorted(os.listdir(_apps_dir)) if n.endswith(".html"))
+check('href="/remember"' in apps and "remember-logo.png" in apps, "the /apps page lists remEMBERer with its logo and a link to /remember")
 # The Commons is closed until it is built (Brandon, 280bf60): /apps must not offer a walk-in.
 check("The Commons" not in apps and "/commons/" not in apps, "the /apps page does not offer the closed Commons")
 
